@@ -48,7 +48,16 @@ export function isAllowedEmail(email: string | undefined | null): boolean {
 
 export type StaffUser = { id: string; email: string; name: string; canPublish: boolean };
 
+/** Local testing only: VM_DEV_STAFF_EMAIL signs in a fake staff user. Never active on Vercel. */
+function devUser(): StaffUser | null {
+  const email = process.env.VM_DEV_STAFF_EMAIL?.trim().toLowerCase();
+  if (!email || process.env.VERCEL === "1") return null;
+  return { id: "dev", email, name: "Local Tester", canPublish: listEnv("VM_PUBLISHER_EMAILS").includes(email) };
+}
+
 export async function getStaffUser(): Promise<StaffUser | null> {
+  const dev = devUser();
+  if (dev) return dev;
   const supabase = await supabaseAuth();
   const { data } = await supabase.auth.getUser();
   const u = data.user;

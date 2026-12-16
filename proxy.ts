@@ -4,6 +4,8 @@ import { NextResponse, type NextRequest } from "next/server";
 // Keeps the coordinator login session fresh on /admin pages.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
+  // Local testing only (see lib/auth-users.ts devUser). Never active on Vercel.
+  if (process.env.VM_DEV_STAFF_EMAIL && process.env.VERCEL !== "1") return response;
   const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "").replace(/\/rest\/v1$/, "");
   const key = process.env.SUPABASE_PUBLISHABLE_KEY?.trim();
   if (!url || !key) return response;
