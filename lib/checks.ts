@@ -4,7 +4,7 @@ import { AUTO_ROWS, formatDate, parseAmount, type EditorProposal } from "./edito
 export type Check = { level: "error" | "warning"; text: string; target: string };
 
 const MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december";
-const DATE_IN_TEXT = new RegExp(`\\b(?:(\\d{1,2})(?:st|nd|rd|th)?\\s+)?(${MONTHS})\\s+(\\d{4})\\b`, "gi");
+const DATE_IN_TEXT = new RegExp(`\\b(?:(\\d{1,2})(?:st|nd|rd|th)?\\s+(?:of\\s+)?)?(${MONTHS})\\s+(\\d{4})\\b`, "gi");
 
 const startOfToday = (now: Date) => new Date(now.getFullYear(), now.getMonth(), now.getDate());
 const daysUntil = (iso: string, now: Date) =>
@@ -84,6 +84,8 @@ export function runChecks(p: EditorProposal, visiblePhotos: Record<string, numbe
     if (empty.length) warn(`Comparison table: ${empty.length} empty cell${empty.length > 1 ? "s" : ""} (${empty.slice(0, 3).join(", ")}${empty.length > 3 ? "…" : ""}).`, "comparison");
   }
   if (!p.next_steps.some((s) => s.title.trim() || s.text.trim())) warn("No next steps.", "next");
+  for (const s of p.next_steps) for (const d of pastDatesIn(`${s.title} ${s.text}`, now))
+    warn(`Next steps mention a date that has passed (${d}).`, "next");
 
   return c;
 }
