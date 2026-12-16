@@ -64,8 +64,9 @@ function captionFromName(name: string) {
 }
 
 export default function PhotoManager({
-  venueId, venueName, hidden, onHiddenChange, onLibraryChange, sharedWith,
+  venueId, venueName, hidden, onHiddenChange, onLibraryChange, sharedWith, onCount,
 }: {
+  onCount?: (visible: number) => void;
   venueId: string;
   venueName: string;
   hidden: string[];
@@ -163,6 +164,7 @@ export default function PhotoManager({
     onHiddenChange(hidden.includes(id) ? hidden.filter((x) => x !== id) : [...hidden, id]);
 
   const shown = (photos ?? []).filter((p) => !hidden.includes(p.id)).length;
+  useEffect(() => { if (photos) onCount?.(shown); }, [photos, shown, onCount]);
 
   return (
     <div className="photos">

@@ -87,6 +87,8 @@ export type EditorProposal = {
   id: string;
   slug: string;
   status: "draft" | "published" | "archived";
+  has_password: boolean;
+  expires_at: string | null; // yyyy-mm-dd
   updated_at: string;
   updated_by: string | null;
   client_name: string;

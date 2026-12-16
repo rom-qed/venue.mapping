@@ -78,3 +78,9 @@ export async function requireStaff(): Promise<StaffUser> {
   if (!user) redirect("/login");
   return user;
 }
+
+/** Readable names of the people allowed to publish ("romain.vanhove@qed.eu" → "Romain Vanhove"). */
+export function publisherNames(): string[] {
+  return listEnv("VM_PUBLISHER_EMAILS").map((e) =>
+    e.split("@")[0].split(/[._-]+/).filter(Boolean).map((w) => w[0].toUpperCase() + w.slice(1)).join(" "));
+}

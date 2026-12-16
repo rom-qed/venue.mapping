@@ -65,6 +65,8 @@ export async function loadEditor(id: string): Promise<EditorProposal | null> {
     id: p.id,
     slug: p.slug,
     status: p.status,
+    has_password: !!p.password_hash,
+    expires_at: p.expires_at ? String(p.expires_at).slice(0, 10) : null,
     updated_at: p.updated_at,
     updated_by: p.updated_by ?? null,
     client_name: p.client_name ?? "",

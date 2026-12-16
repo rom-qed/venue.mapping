@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { DragHandle, SortableList } from "@/components/admin/Sortable";
 import { Lines, Rows } from "@/components/admin/Rows";
 import {
@@ -10,6 +10,8 @@ import {
 } from "@/lib/editor-types";
 import { formatAmount } from "@/lib/format";
 import PhotoManager from "@/components/admin/PhotoManager";
+import { runChecks } from "@/lib/checks";
+import PublishPanel, { ChecksList, ChecksPill } from "./PublishPanel";
 import { createVenue, geocode, saveProposal, searchVenues, type LibraryVenue } from "./actions";
 
 type SaveState =
@@ -38,8 +40,14 @@ function useDebounced(fn: () => void, ms: number, deps: unknown[]) {
   }, deps);
 }
 
-export default function Editor({ initial, me }: { initial: EditorProposal; me: { name: string; email: string } }) {
+export default function Editor({ initial, me, canPublish, publishers }: {
+  initial: EditorProposal; me: { name: string; email: string }; canPublish: boolean; publishers: string[];
+}) {
   const [p, setP] = useState(initial);
+  const [photoCounts, setPhotoCounts] = useState<Record<string, number>>({});
+  const setPhotoCount = useCallback((venueId: string, n: number) =>
+    setPhotoCounts((c) => (c[venueId] === n ? c : { ...c, [venueId]: n })), []);
+  const checks = useMemo(() => runChecks(p, photoCounts), [p, photoCounts]);
   const [save, setSave] = useState<SaveState>({ kind: "saved", at: null });
   const base = useRef(initial.updated_at);
   const inFlight = useRef(false);
@@ -121,7 +129,9 @@ export default function Editor({ initial, me }: { initial: EditorProposal; me: {
             <strong>{p.title || "Untitled"}</strong>
           </div>
           <span className={`status status-${p.status}`}>{STATUS_LABEL[p.status]}</span>
+          <ChecksPill checks={checks} />
           <SaveBadge state={save} onRetry={doSave} />
+          <a className="btn-secondary btn-small" href={`/preview/${p.id}`} target="_blank" rel="noopener">Preview</a>
         </div>
       </div>
 
@@ -133,6 +143,9 @@ export default function Editor({ initial, me }: { initial: EditorProposal; me: {
       )}
       {p.status === "published" && (
         <div className="banner banner-live">This page is live: changes are visible to the client as soon as they are saved.</div>
+      )}
+      {p.status === "archived" && (
+        <div className="banner banner-warn">This page is archived: the client can no longer open it. Restore it at the bottom of the page.</div>
       )}
 
       <div className="editor-body">
@@ -146,6 +159,7 @@ export default function Editor({ initial, me }: { initial: EditorProposal; me: {
           <a href="#comparison">Comparison</a>
           <a href="#others">Other venues</a>
           <a href="#next">Next steps</a>
+          <a href="#checks" className="editor-nav-checks">Checks &amp; publish</a>
         </nav>
 
         <div className="editor-main">
@@ -218,6 +232,7 @@ export default function Editor({ initial, me }: { initial: EditorProposal; me: {
               index={i}
               reference={p.reference_point}
               onChange={(patch) => updateVenue(v.pvId, patch)}
+              onPhotoCount={setPhotoCount}
               onRemove={() => {
                 if (confirm(`Remove ${v.name || "this venue"} from this page? The venue stays in the library.`))
                   update({ venues: p.venues.filter((x) => x.pvId !== v.pvId) });
@@ -282,6 +297,17 @@ export default function Editor({ initial, me }: { initial: EditorProposal; me: {
             <Rows rows={p.next_steps} onChange={(next_steps) => update({ next_steps })} blank={{ title: "", text: "" }}
               cols={[{ field: "title", placeholder: "Step", width: "0 0 240px" }, { field: "text", placeholder: "What happens", multiline: true }]}
               addLabel="+ Add step" />
+          </section>
+
+          {/* CHECKS & PUBLISH */}
+          <section id="checks" className="ecard">
+            <h2>Checks &amp; publish</h2>
+            <ChecksList checks={checks} />
+            <PublishPanel
+              info={{ id: p.id, slug: p.slug, title: p.title, status: p.status, has_password: p.has_password, expires_at: p.expires_at }}
+              checks={checks} saved={save.kind === "saved"} canPublish={canPublish} publishers={publishers} myName={me.name}
+              onStatus={(patch, updated_at) => { base.current = updated_at; setP((cur) => ({ ...cur, ...patch })); }}
+            />
           </section>
         </div>
       </div>
@@ -401,10 +427,11 @@ function VenuePicker({ onPick, taken }: { onPick: (v: LibraryVenue) => void; tak
 }
 
 function VenueCard({
-  v, index, reference, onChange, onRemove,
+  v, index, reference, onChange, onRemove, onPhotoCount,
 }: {
   v: EditorVenue; index: number; reference: string;
   onChange: (patch: Partial<EditorVenue>) => void; onRemove: () => void;
+  onPhotoCount: (venueId: string, visible: number) => void;
 }) {
   // A library change (upload, reorder) only needs a page re-save when this page hides some photos.
   const hiddenRef = useRef(v.hidden_photos);
@@ -506,7 +533,7 @@ function VenueCard({
             </div>
             <PhotoManager venueId={v.venueId} venueName={v.name || "this venue"} hidden={v.hidden_photos} sharedWith={v.usage}
               onHiddenChange={(hidden_photos) => onChange({ hidden_photos })}
-              onLibraryChange={onTouch} />
+              onLibraryChange={onTouch} onCount={(n) => onPhotoCount(v.venueId, n)} />
           </fieldset>
 
           <fieldset className="group">

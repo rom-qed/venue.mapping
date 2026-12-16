@@ -42,7 +42,17 @@ export async function getProposalPage(slug: string): Promise<ProposalPage | null
   }
   const proposal = await getVisibleProposal(slug);
   if (!proposal) return null;
+  return buildPage(proposal);
+}
 
+/** Staff preview: any status, no expiry check. Callers must check the staff login. */
+export async function getProposalPageById(id: string): Promise<ProposalPage | null> {
+  const { data, error } = await supabaseAdmin().from("vm_proposals").select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data ? buildPage(data as Proposal) : null;
+}
+
+async function buildPage(proposal: Proposal): Promise<ProposalPage> {
   const db = supabaseAdmin();
   const { data: rows, error } = await db
     .from("vm_proposal_venues")
