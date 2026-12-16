@@ -80,7 +80,7 @@ export type EditorVenue = {
   extra_rows: Keyed<{ label: string; content: string }>[];
   footnotes: Keyed<{ text: string }>[];
   comparison: Record<string, string>;
-  photo_count: number;
+  hidden_photos: string[]; // library photo ids NOT shown on this page
 };
 
 export type EditorProposal = {

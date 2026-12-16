@@ -86,8 +86,17 @@ export async function saveProposal(p: EditorProposal, baseUpdatedAt: string): Pr
         ? optionShort(v.option_kind, v.option_date || null, v.option_text || null)
         : (v.comparison[label] ?? "").trim();
     }
+    // Photos: null = every library photo (new uploads appear automatically);
+    // otherwise the library order minus the photos hidden on this page.
+    let photo_ids: string[] | null = null;
+    if (v.hidden_photos.length) {
+      const { data: lib } = await db.from("vm_venue_photos").select("id").eq("venue_id", v.venueId)
+        .order("sort_order").order("created_at");
+      photo_ids = (lib ?? []).map((x) => x.id as string).filter((pid) => !v.hidden_photos.includes(pid));
+    }
     const record = {
       id: v.pvId,
+      photo_ids,
       proposal_id: p.id,
       venue_id: v.venueId,
       sort_order: i + 1,

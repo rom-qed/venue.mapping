@@ -20,12 +20,12 @@ export async function loadEditor(id: string): Promise<EditorProposal | null> {
 
   const venueIds = (rows ?? []).map((r) => r.venue_id as string);
   const usage = new Map<string, number>();
-  const photos = new Map<string, number>();
+  const photos = new Map<string, string[]>();
   if (venueIds.length) {
     const { data: uses } = await db.from("vm_proposal_venues").select("venue_id, proposal_id").in("venue_id", venueIds);
     for (const u of uses ?? []) if (u.proposal_id !== id) usage.set(u.venue_id, (usage.get(u.venue_id) ?? 0) + 1);
-    const { data: ph } = await db.from("vm_venue_photos").select("venue_id").in("venue_id", venueIds);
-    for (const x of ph ?? []) photos.set(x.venue_id, (photos.get(x.venue_id) ?? 0) + 1);
+    const { data: ph } = await db.from("vm_venue_photos").select("id, venue_id").in("venue_id", venueIds);
+    for (const x of ph ?? []) photos.set(x.venue_id, [...(photos.get(x.venue_id) ?? []), x.id]);
   }
 
   const venues: EditorVenue[] = (rows ?? []).map((r) => {
@@ -55,7 +55,9 @@ export async function loadEditor(id: string): Promise<EditorProposal | null> {
       extra_rows: (r.extra_rows ?? []).map((x: { label: string; content: string }) => k({ label: x.label ?? "", content: x.content ?? "" })),
       footnotes: texts(r.footnotes),
       comparison: (r.comparison ?? {}) as Record<string, string>,
-      photo_count: photos.get(r.venue_id) ?? 0,
+      hidden_photos: Array.isArray(r.photo_ids)
+        ? (photos.get(r.venue_id) ?? []).filter((pid) => !(r.photo_ids as string[]).includes(pid))
+        : [],
     };
   });
 

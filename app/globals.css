@@ -286,11 +286,14 @@ a:hover {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
+  grid-template-rows: minmax(0, 1fr);
   height: clamp(140px, 22vw, 260px);
+  overflow: hidden;
 }
 .p-hero-strip img {
   width: 100%;
   height: 100%;
+  min-height: 0;
   object-fit: cover;
   display: block;
 }
@@ -1632,3 +1635,57 @@ section[id] {
     grid-template-columns: 1fr;
   }
 }
+
+/* ---------- Photo manager (editor) ---------- */
+.photos { margin-top: var(--space-lg); display: grid; gap: var(--space-md); }
+.photos-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-sm) var(--space-md); }
+.photos-head h3 { margin: 0; }
+.photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--space-md); }
+.photo-tile { margin: 0; background: var(--color-white); border: 1px solid var(--color-border); border-radius: var(--radius); overflow: hidden; }
+.photo-tile.is-first { border-color: var(--color-green); box-shadow: 0 0 0 1px var(--color-green); }
+.photo-img { position: relative; aspect-ratio: 4 / 3; background: var(--color-row-bg); }
+.photo-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.photo-tile.is-hidden .photo-img img { opacity: 0.3; filter: grayscale(1); }
+.photo-img .drag {
+  position: absolute; top: 6px; left: 6px; background: rgba(255, 255, 255, 0.92); color: var(--color-dark-teal);
+  border-radius: 6px; padding: 4px 8px;
+}
+.photo-tools { position: absolute; top: 6px; right: 6px; display: flex; gap: 4px; }
+.ptool {
+  all: unset; cursor: pointer; background: rgba(255, 255, 255, 0.92); color: var(--color-dark-teal);
+  font-size: 0.75rem; font-weight: 600; line-height: 1; padding: 6px 8px; border-radius: 6px;
+}
+.ptool:hover, .ptool:focus-visible { background: var(--color-white); outline: 2px solid var(--color-green); }
+.ptool.on { background: var(--color-green); color: var(--color-white); }
+.ptool.danger:hover { color: #b3261e; outline-color: #b3261e; }
+.photo-flag {
+  position: absolute; left: 6px; bottom: 6px; font-size: 0.7rem; font-weight: 600; padding: 3px 8px;
+  border-radius: 999px; background: var(--color-dark-teal); color: var(--color-white);
+}
+.photo-flag.main { background: var(--color-green); }
+.photo-cap { position: relative; }
+.photo-cap input {
+  width: 100%; border: 0; border-top: 1px solid var(--color-border); padding: 9px 28px 9px 10px;
+  font: inherit; font-size: 0.82rem; color: var(--color-text); background: transparent;
+}
+.photo-cap input:focus { outline: 2px solid var(--color-green); outline-offset: -2px; }
+.cap-state { position: absolute; right: 9px; top: 50%; transform: translateY(-50%); font-size: 0.8rem; color: var(--color-offer-green); }
+.dropzone {
+  display: grid; gap: 4px; justify-items: center; text-align: center; cursor: pointer;
+  padding: var(--space-lg) var(--space-md); border: 2px dashed var(--color-light-gray); border-radius: var(--radius);
+  color: var(--color-dark-teal); background: var(--color-white); transition: background 0.15s, border-color 0.15s;
+}
+.dropzone:hover, .dropzone:focus-visible { border-color: var(--color-green); outline: none; }
+.dropzone.over { border-color: var(--color-green); background: #e9f9f2; }
+.upload-list { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-sm); }
+.upload { display: flex; align-items: center; gap: var(--space-md); font-size: 0.85rem; }
+.upload img { width: 56px; height: 42px; object-fit: cover; border-radius: 4px; background: var(--color-row-bg); }
+.upload > div { flex: 1; display: grid; gap: 4px; min-width: 0; }
+.upload-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.upload-error { color: #b3261e; }
+.bar { height: 6px; background: var(--color-row-bg); border-radius: 999px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--color-green); transition: width 0.2s; }
+.field-error { color: #b3261e; font-size: 0.85rem; margin: 0; }
+.photo-img .drag { line-height: 1; padding: 6px 8px; font-size: 0.75rem; }
+.dropzone { font-size: 0.9rem; }
+.dropzone strong { font-size: 1rem; }

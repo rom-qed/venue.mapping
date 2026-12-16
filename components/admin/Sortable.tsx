@@ -4,7 +4,7 @@ import {
   DndContext, KeyboardSensor, PointerSensor, closestCenter, useSensor, useSensors, type DragEndEvent,
 } from "@dnd-kit/core";
 import {
-  SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy,
+  SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy, rectSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import type { ReactNode } from "react";
@@ -12,8 +12,9 @@ import type { ReactNode } from "react";
 type Handle = { attributes: Record<string, unknown>; listeners: Record<string, unknown> | undefined };
 
 export function SortableList<T>({
-  items, getId, onReorder, children, className,
+  items, getId, onReorder, children, className, grid,
 }: {
+  grid?: boolean;
   items: T[];
   getId: (item: T) => string;
   onReorder: (items: T[]) => void;
@@ -31,7 +32,7 @@ export function SortableList<T>({
   };
   return (
     <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-      <SortableContext items={ids} strategy={verticalListSortingStrategy}>
+      <SortableContext items={ids} strategy={grid ? rectSortingStrategy : verticalListSortingStrategy}>
         <div className={className}>
           {items.map((item, i) => (
             <SortableItem key={ids[i]} id={ids[i]}>

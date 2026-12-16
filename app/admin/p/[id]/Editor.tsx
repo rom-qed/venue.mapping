@@ -9,6 +9,7 @@ import {
   type EditorProposal, type EditorVenue, type OptionKind,
 } from "@/lib/editor-types";
 import { formatAmount } from "@/lib/format";
+import PhotoManager from "@/components/admin/PhotoManager";
 import { createVenue, geocode, saveProposal, searchVenues, type LibraryVenue } from "./actions";
 
 type SaveState =
@@ -102,7 +103,7 @@ export default function Editor({ initial, me }: { initial: EditorProposal; me: {
       address: v.address ?? "", website: v.website ?? "", latitude: v.latitude, longitude: v.longitude,
       option_kind: null, option_date: "", option_text: "", travel_text: "", description: v.description ?? "",
       pros: [], cons: [], pricing_rows: [], total: "", currency: "EUR", total_label: "Total (excl. VAT)",
-      extra_rows: [], footnotes: [], comparison: {}, photo_count: v.photos,
+      extra_rows: [], footnotes: [], comparison: {}, hidden_photos: [],
     };
     update({ venues: [...p.venues, nv] });
     setTimeout(() => document.getElementById(`v-${nv.pvId}`)?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
@@ -405,6 +406,12 @@ function VenueCard({
   v: EditorVenue; index: number; reference: string;
   onChange: (patch: Partial<EditorVenue>) => void; onRemove: () => void;
 }) {
+  // A library change (upload, reorder) only needs a page re-save when this page hides some photos.
+  const hiddenRef = useRef(v.hidden_photos);
+  hiddenRef.current = v.hidden_photos;
+  const onTouch = useCallback(() => {
+    if (hiddenRef.current.length) onChange({ hidden_photos: [...hiddenRef.current] });
+  }, [onChange]);
   const [open, setOpen] = useState(true);
   const [geo, setGeo] = useState<{ busy: boolean; msg: string | null }>({ busy: false, msg: null });
   const kindInfo = OPTION_KINDS.find((o) => o.kind === v.option_kind);
@@ -497,7 +504,9 @@ function VenueCard({
                 <Lines items={v.cons} onChange={(cons) => onChange({ cons })} placeholder="e.g. terrace shared with other guests" addLabel="+ Add a con" />
               </div>
             </div>
-            <p className="hint">Photos: {v.photo_count} in the library. Photo upload comes in the next update.</p>
+            <PhotoManager venueId={v.venueId} venueName={v.name || "this venue"} hidden={v.hidden_photos} sharedWith={v.usage}
+              onHiddenChange={(hidden_photos) => onChange({ hidden_photos })}
+              onLibraryChange={onTouch} />
           </fieldset>
 
           <fieldset className="group">
