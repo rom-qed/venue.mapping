@@ -23,7 +23,7 @@ export function verifyPassword(password: string, stored: string | null): boolean
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
-function sessionSecret(): string {
+export function sessionSecret(): string {
   // Dedicated secret if set, otherwise derived from the Supabase secret key.
   const s = process.env.VM_SESSION_SECRET || process.env.SUPABASE_SECRET_KEY;
   if (!s) throw new Error("No session secret available");
