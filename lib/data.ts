@@ -8,6 +8,9 @@ const SIGNED_URL_TTL = 60 * 60; // 1 hour
 /** Demo data is only available locally (VM_DEMO=1), never on Vercel. */
 export const demoEnabled = () => process.env.VM_DEMO === "1" && process.env.VERCEL !== "1";
 
+/** Local-only: lets drafts open, to preview a page before publishing. Never active on Vercel. */
+const draftsVisible = () => process.env.VM_PREVIEW_DRAFTS === "1" && process.env.VERCEL !== "1";
+
 /** Minimal fetch used by the password form: no photos, no venue data. */
 export async function getProposalAuth(slug: string) {
   if (demoEnabled() && slug === "demo") {
@@ -24,7 +27,7 @@ async function getVisibleProposal(slug: string): Promise<Proposal | null> {
     .from("vm_proposals")
     .select("*")
     .eq("slug", slug)
-    .eq("status", "published")
+    .in("status", draftsVisible() ? ["published", "draft"] : ["published"])
     .maybeSingle();
   if (error) throw error;
   if (!data) return null;

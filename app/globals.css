@@ -388,10 +388,11 @@ section[id] {
 /* ------------------------------------------------------------------ */
 /* Venue section                                                       */
 /* ------------------------------------------------------------------ */
-.venue:nth-of-type(even) {
+/* Venue sections alternate: white background (venue-alt) and off-white (default). */
+.venue-alt {
   background: var(--color-white);
 }
-.venue:nth-of-type(even) .card {
+.venue-alt .card {
   background: var(--color-off-white);
   box-shadow: none;
 }
@@ -618,8 +619,21 @@ section[id] {
   height: 220px;
   border: 0;
   border-radius: var(--radius);
-  margin-bottom: var(--space-sm);
+  margin-top: var(--space-md);
   display: block;
+}
+.venue-grid-solo {
+  grid-template-columns: 1fr;
+}
+.venue-grid-solo .venue-location {
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: var(--space-xl);
+  align-items: start;
+}
+.venue-grid-solo .venue-map {
+  margin-top: 0;
+  height: 260px;
 }
 .venue-location a {
   font-weight: 500;
@@ -644,9 +658,9 @@ section[id] {
   vertical-align: top;
   font-size: 0.95rem;
 }
-.venue:nth-of-type(even) .pricing-table th,
-.venue:nth-of-type(even) .pricing-table td {
-  background: var(--color-off-white);
+.venue:not(.venue-alt) .pricing-table th,
+.venue:not(.venue-alt) .pricing-table td {
+  background: var(--color-white);
 }
 .pricing-table th {
   width: 32%;
@@ -810,8 +824,12 @@ section[id] {
 /* ------------------------------------------------------------------ */
 @media (max-width: 860px) {
   .glance,
-  .venue-grid {
+  .venue-grid,
+  .venue-grid-solo .venue-location {
     grid-template-columns: 1fr;
+  }
+  .venue-grid-solo .venue-map {
+    height: 220px;
   }
   .gallery {
     grid-auto-rows: 120px;

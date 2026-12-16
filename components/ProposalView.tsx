@@ -96,8 +96,8 @@ export default function ProposalView({ page }: { page: ProposalPage }) {
           </section>
         )}
 
-        {venues.map((v) => (
-          <VenueSection key={v.id} pv={v} />
+        {venues.map((v, i) => (
+          <VenueSection key={v.id} pv={v} alt={i % 2 === 0} />
         ))}
 
         {hasComparison && (
@@ -187,15 +187,16 @@ export default function ProposalView({ page }: { page: ProposalPage }) {
   );
 }
 
-function VenueSection({ pv }: { pv: ProposalVenue }) {
+function VenueSection({ pv, alt }: { pv: ProposalVenue; alt: boolean }) {
   const v = pv.venue;
   const description = pv.description_override ?? v.description;
   const total = formatAmount(pv.total_amount, pv.currency);
   const hasMap = v.latitude !== null && v.longitude !== null;
   const mapQuery = [v.name, v.address].filter(Boolean).join(", ");
+  const hasMain = !!description || pv.pros.length > 0 || pv.cons.length > 0;
 
   return (
-    <section id={anchor(pv)} className="venue">
+    <section id={anchor(pv)} className={alt ? "venue venue-alt" : "venue"}>
       <div className="container section">
         <header className="venue-head">
           {pv.option_label && <p className="venue-option">{pv.option_label}</p>}
@@ -206,7 +207,8 @@ function VenueSection({ pv }: { pv: ProposalVenue }) {
 
         <Gallery photos={pv.photos} venueName={v.name} />
 
-        <div className="venue-grid">
+        <div className={hasMain ? "venue-grid" : "venue-grid venue-grid-solo"}>
+          {hasMain && (
           <div className="venue-main">
             {description && (
               <div className="venue-description">
@@ -230,11 +232,19 @@ function VenueSection({ pv }: { pv: ProposalVenue }) {
               </div>
             )}
           </div>
+          )}
 
           <aside className="card venue-location">
-            <h3>Location</h3>
-            {v.address && <p className="venue-address">{v.address}</p>}
-            {pv.travel_text && <p className="venue-travel">{pv.travel_text}</p>}
+            <div className="venue-location-text">
+              <h3>Location</h3>
+              {v.address && <p className="venue-address">{v.address}</p>}
+              {pv.travel_text && <p className="venue-travel">{pv.travel_text}</p>}
+              {mapQuery && (
+                <a href={directionsUrl(mapQuery)} target="_blank" rel="noopener noreferrer">
+                  Open in Google Maps →
+                </a>
+              )}
+            </div>
             {hasMap && (
               <iframe
                 className="venue-map"
@@ -242,11 +252,6 @@ function VenueSection({ pv }: { pv: ProposalVenue }) {
                 src={mapEmbedUrl(v.latitude!, v.longitude!)}
                 loading="lazy"
               />
-            )}
-            {mapQuery && (
-              <a href={directionsUrl(mapQuery)} target="_blank" rel="noopener noreferrer">
-                Open in Google Maps →
-              </a>
             )}
           </aside>
         </div>
