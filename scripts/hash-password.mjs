@@ -1,0 +1,12 @@
+// Usage: node scripts/hash-password.mjs "the-password"
+// Prints the value to store in vm_proposals.password_hash (same format as lib/auth.ts).
+import { randomBytes, scryptSync } from "node:crypto";
+
+const password = process.argv[2];
+if (!password) {
+  console.error('Usage: node scripts/hash-password.mjs "the-password"');
+  process.exit(1);
+}
+const salt = randomBytes(16);
+const hash = scryptSync(password, salt, 32, { N: 16384, r: 8, p: 1 });
+console.log(`scrypt$16384$8$1$${salt.toString("base64")}$${hash.toString("base64")}`);
