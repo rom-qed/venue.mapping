@@ -8,6 +8,7 @@ import {
   AUTO_ROWS, CURRENCIES, OPTION_KINDS, optionShort, optionText, parseAmount,
   type EditorProposal, type EditorVenue, type OptionKind,
 } from "@/lib/editor-types";
+import { formatAmount } from "@/lib/format";
 import { createVenue, geocode, saveProposal, searchVenues, type LibraryVenue } from "./actions";
 
 type SaveState =
@@ -291,7 +292,7 @@ function totalLabel(v: EditorVenue): string {
   const n = parseAmount(v.total);
   if (n === null) return "To be confirmed";
   if (Number.isNaN(n)) return "⚠ not a number";
-  return new Intl.NumberFormat("fr-BE", { style: "currency", currency: v.currency || "EUR", maximumFractionDigits: 2 }).format(n);
+  return formatAmount(n, v.currency || "EUR") ?? "To be confirmed";
 }
 
 function SaveBadge({ state, onRetry }: { state: SaveState; onRetry: () => void }) {

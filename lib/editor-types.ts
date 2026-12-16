@@ -115,9 +115,13 @@ export const CURRENCIES = ["EUR", "GBP", "USD", "CHF", "TRY", "DKK", "SEK", "PLN
 export function parseAmount(input: string): number | null {
   const s = input.replace(/[€$£\s]|EUR|GBP|USD/gi, "").trim();
   if (!s) return null;
-  let norm = s;
-  if (/,\d{1,2}$/.test(s)) norm = s.replace(/\./g, "").replace(",", ".");
-  else norm = s.replace(/,/g, "");
+  let norm: string;
+  if (/,\d{1,2}$/.test(s)) norm = s.replace(/\./g, "").replace(",", "."); // 14.655,50
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) norm = s.replace(/\./g, ""); // 16.955 = sixteen thousand
+  else if (/^\d{1,3}(,\d{3})+(\.\d{1,2})?$/.test(s)) norm = s.replace(/,/g, ""); // 14,655.50
+  else if (/^\d+,\d{3}$/.test(s)) norm = s.replace(",", ""); // 14655,000? treat comma+3 as thousands
+  else norm = s.replace(/,/g, ".");
+  if (!/^\d+(\.\d+)?$/.test(norm)) return NaN;
   const n = Number(norm);
   return Number.isFinite(n) ? n : NaN;
 }
